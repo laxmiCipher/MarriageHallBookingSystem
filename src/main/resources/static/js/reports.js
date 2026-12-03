@@ -1,8 +1,10 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
+    // Load all bookings when the page opens
     loadAllReports();
 
+    // Search forms
     document.getElementById("formDates")
         .addEventListener("submit", searchDates);
 
@@ -12,25 +14,58 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("formStatus")
         .addEventListener("submit", searchStatus);
 
+    // Scroll immediately when the search buttons are clicked
+    document.getElementById("btnSearchDates")
+        .addEventListener("click", scrollToResults);
+
+    document.getElementById("btnSearchCapacity")
+        .addEventListener("click", scrollToResults);
+
+    document.getElementById("btnSearchStatus")
+        .addEventListener("click", scrollToResults);
+
+    // Show all bookings
     document.getElementById("btnAll")
-        .addEventListener("click", loadAllReports);
+        .addEventListener("click", () => {
+            loadAllReports();
+            scrollToResults();
+        });
 
 });
 
 
-/* DISPLAY BOOKINGS IN ASCENDING BOOKING ID ORDER */
+/* SCROLL TO REPORT RESULTS */
+function scrollToResults() {
 
+    const results = document.getElementById("reportResults");
+
+    if (results) {
+        const position =
+            results.getBoundingClientRect().top +
+            window.scrollY - 20;
+
+        window.scrollTo({
+            top: position,
+            behavior: "smooth"
+        });
+    }
+
+}
+
+
+/* DISPLAY BOOKINGS IN ASCENDING BOOKING ID ORDER */
 function displayReport(bookings, title) {
 
-    // Sort every report result by Booking ID: 1, 2, 3, 4...
     bookings.sort((a, b) =>
         Number(a.bookingId) - Number(b.bookingId)
     );
 
     document.getElementById("reportTitle").textContent = title;
 
-    document.getElementById("reportBody").innerHTML =
+    document.getElementById("resultCount").textContent =
+        "Total bookings found: " + bookings.length;
 
+    document.getElementById("reportBody").innerHTML =
         bookings.map(b => `
             <tr>
                 <td>${escapeHtml(b.bookingId)}</td>
@@ -50,7 +85,6 @@ function displayReport(bookings, title) {
 
 
 /* SHOW ALL BOOKINGS */
-
 async function loadAllReports() {
 
     try {
@@ -69,7 +103,6 @@ async function loadAllReports() {
 
 
 /* SEARCH BY EVENT DATE */
-
 async function searchDates(event) {
 
     event.preventDefault();
@@ -80,6 +113,7 @@ async function searchDates(event) {
     if (!start || !end || start > end) {
 
         showMessage("Select a valid date range.");
+
         return;
 
     }
@@ -87,7 +121,7 @@ async function searchDates(event) {
     try {
 
         const bookings = await apiRequest(
-            `${API_URL}/reports/dates?start=${start}&end=${end}`
+            `${API_URL}/reports/dates?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`
         );
 
         displayReport(bookings, "Bookings by Date");
@@ -102,16 +136,20 @@ async function searchDates(event) {
 
 
 /* SEARCH BY CAPACITY */
-
 async function searchCapacity(event) {
 
     event.preventDefault();
 
     const capacity = document.getElementById("repCapacity").value;
 
-    if (!capacity || Number(capacity) < 0) {
+    if (
+        !capacity ||
+        !Number.isInteger(Number(capacity)) ||
+        Number(capacity) < 51
+    ) {
 
-        showMessage("Enter a valid capacity.");
+        showMessage("Enter a valid capacity of at least 51.");
+
         return;
 
     }
@@ -119,7 +157,7 @@ async function searchCapacity(event) {
     try {
 
         const bookings = await apiRequest(
-            `${API_URL}/reports/capacity?minCapacity=${capacity}`
+            `${API_URL}/reports/capacity?minCapacity=${encodeURIComponent(capacity)}`
         );
 
         displayReport(bookings, "Bookings by Capacity");
@@ -134,7 +172,6 @@ async function searchCapacity(event) {
 
 
 /* SEARCH BY BOOKING STATUS */
-
 async function searchStatus(event) {
 
     event.preventDefault();
@@ -144,10 +181,13 @@ async function searchStatus(event) {
     try {
 
         const bookings = await apiRequest(
-            `${API_URL}/reports/status?status=${status}`
+            `${API_URL}/reports/status?status=${encodeURIComponent(status)}`
         );
 
-        displayReport(bookings, "Bookings by Status: " + status);
+        displayReport(
+            bookings,
+            "Bookings by Status: " + status
+        );
 
     } catch (error) {
 
