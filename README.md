@@ -82,10 +82,15 @@ git add .
 git commit -m "Marriage hall booking: Spring Boot API with H2 and Bootstrap UI"
 ```
 ---
+---
+
 ## Live Project
 
-**Live Website:** [Marriage Hall Booking Management System]marriagehallbookingsystem-production-4573b48b.up.railway.appv
+**Live Website:** [Marriage Hall Booking Management System](https://marriagehallbookingsystem-production-4573b48b.up.railway.app)
+
 Click the link above to access the deployed application.
+
+---
 
 ##Project Output
 #1.
